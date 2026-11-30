@@ -1,17 +1,14 @@
 name: Update price list and deploy
 
-# Refresh slots (Malaysia time, UTC+8). GitHub cron runs in UTC, so each slot is written as its UTC time
-# and the "Check Malaysia time slot" step below makes sure it really is the intended Malaysia day and hour.
-#   1st of the month  07:30  ->  23:30 UTC on the evening before (28th-31st, only the real eve passes the check)
-#   2nd of the month  07:00  ->  23:00 UTC on the 1st
-#   3rd of the month  07:00  ->  23:00 UTC on the 2nd
-#   15th of the month 08:00  ->  00:00 UTC on the 15th
+# Refresh slots (Malaysia time, UTC+8): 00:30 and 03:30 on the 1st, 2nd, 3rd and 15th of every month.
+# GitHub cron runs in UTC: 00:30 / 03:30 Malaysia = 16:30 / 19:30 UTC on the day before.
+#   1st of the month           ->  UTC 28th-31st (only the real eve passes the day check below)
+#   2nd, 3rd and 15th          ->  UTC 1st, 2nd and 14th
+# GitHub often starts scheduled runs hours late, so the check looks at the Malaysia day only, not the hour.
 on:
   schedule:
-    - cron: '30 23 28-31 * *'
-    - cron: '0 23 1 * *'
-    - cron: '0 23 2 * *'
-    - cron: '0 0 15 * *'
+    - cron: '30 16,19 28-31 * *'
+    - cron: '30 16,19 1,2,14 * *'
   workflow_dispatch: # "Run workflow" button, to refresh on demand
   push:
     branches: [main] # redeploy when the site itself is edited (no scraping)
@@ -32,19 +29,17 @@ jobs:
       scrape: ${{ steps.scrape.outcome }}
       go: ${{ steps.gate.outputs.go }}
     steps:
-      - name: Check Malaysia time slot
+      - name: Check Malaysia day
         id: gate
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           D=$(TZ=Asia/Kuala_Lumpur date +%-d)
-          H=$(TZ=Asia/Kuala_Lumpur date +%-H)
           go=false
-          # allow up to 4 hours of GitHub scheduling delay after each slot
+          # a late run still counts as long as it starts on the scheduled Malaysia day
           case "$D" in
-            1|2|3) if [ "$H" -ge 7 ] && [ "$H" -lt 11 ]; then go=true; fi ;;
-            15)    if [ "$H" -ge 8 ] && [ "$H" -lt 12 ]; then go=true; fi ;;
+            1|2|3|15) go=true ;;
           esac
-          echo "Malaysia day=$D hour=$H -> go=$go"
+          echo "Malaysia day=$D -> go=$go"
           echo "go=$go" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
