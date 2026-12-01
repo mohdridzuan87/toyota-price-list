@@ -26,10 +26,11 @@
           "sumInsured": 90000,
           "insurance": 3100,
           "rebate": {
-            "amount": 7500,
-            "text": "RM7,500",
+            "amount": 5000,
+            "text": "RM5,000",
             "type": "rebate",
-            "label": "Promo worth up to"
+            "label": "Promo worth up to",
+            "note": "RM5,000 rebate. Toyota's RM7,500 promo also counts a free aerokit worth RM2,500."
           }
         },
         {
@@ -39,10 +40,11 @@
           "sumInsured": 96000,
           "insurance": 3300,
           "rebate": {
-            "amount": 7500,
-            "text": "RM7,500",
+            "amount": 5000,
+            "text": "RM5,000",
             "type": "rebate",
-            "label": "Promo worth up to"
+            "label": "Promo worth up to",
+            "note": "RM5,000 rebate. Toyota's RM7,500 promo also counts a free aerokit worth RM2,500."
           }
         }
       ]
@@ -491,9 +493,9 @@
           "sumInsured": 170000,
           "insurance": 5800,
           "rebate": {
-            "amount": 0,
-            "text": "-",
-            "type": "none",
+            "amount": 3700,
+            "text": "RM3,700 (SERVICE)",
+            "type": "voucher",
             "label": ""
           }
         }

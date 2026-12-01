@@ -25,7 +25,17 @@
           "rebateDefault": "n/a",
           "est": 3100,
           "baseSI": 90000,
-          "hdr": "1\\.5E"
+          "hdr": "1\\.5E",
+          "rebateOverride": {
+            "whenTile": 7500,
+            "rebate": {
+              "amount": 5000,
+              "text": "RM5,000",
+              "type": "rebate",
+              "label": "Promo worth up to",
+              "note": "RM5,000 rebate. Toyota's RM7,500 promo also counts a free aerokit worth RM2,500."
+            }
+          }
         },
         {
           "name": "YARIS 1.G",
@@ -33,7 +43,17 @@
           "rebateDefault": "n/a",
           "est": 3300,
           "baseSI": 96000,
-          "hdr": "1\\.5G"
+          "hdr": "1\\.5G",
+          "rebateOverride": {
+            "whenTile": 7500,
+            "rebate": {
+              "amount": 5000,
+              "text": "RM5,000",
+              "type": "rebate",
+              "label": "Promo worth up to",
+              "note": "RM5,000 rebate. Toyota's RM7,500 promo also counts a free aerokit worth RM2,500."
+            }
+          }
         }
       ]
     },
@@ -307,7 +327,15 @@
           "name": "HIACE 2.8D W/VAN",
           "promo": null,
           "est": 5800,
-          "baseSI": 170000
+          "baseSI": 170000,
+          "rebateOverride": {
+            "rebate": {
+              "amount": 3700,
+              "text": "RM3,700 (SERVICE)",
+              "type": "voucher",
+              "label": ""
+            }
+          }
         }
       ]
     },

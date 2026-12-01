@@ -81,6 +81,9 @@ for (const g of config.groups) {
         rebate = emptyRebate(v.rebateDefault);
         warnings.push(`${v.name}: promo "${v.promo}" not on Toyota promo page - rebate set to none`);
       } else rebate = prev?.rebate ?? emptyRebate(v.rebateDefault);
+      // Manual correction (Wan, 1 Dec 2026): a Toyota card can bundle a cash rebate with a free gift. whenTile = apply only while Toyota's figure is unchanged.
+      const ro = v.rebateOverride;
+      if (ro && (ro.whenTile == null || rebate.amount === ro.whenTile)) rebate = { ...ro.rebate };
       return {
         name: v.name,
         hev: /HEV/i.test(v.name),
