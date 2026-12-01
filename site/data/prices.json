@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T00:04:27.621Z",
+  "generatedAt": "2026-12-01T00:10:03.960Z",
   "settings": {
     "dpPercent": 10,
     "ratePercent": 2.3,
@@ -26,10 +26,10 @@
           "sumInsured": 90000,
           "insurance": 3100,
           "rebate": {
-            "amount": 0,
-            "text": "n/a",
-            "type": "none",
-            "label": ""
+            "amount": 7500,
+            "text": "RM7,500",
+            "type": "rebate",
+            "label": "Promo worth up to"
           }
         },
         {
@@ -39,10 +39,10 @@
           "sumInsured": 96000,
           "insurance": 3300,
           "rebate": {
-            "amount": 0,
-            "text": "n/a",
-            "type": "none",
-            "label": ""
+            "amount": 7500,
+            "text": "RM7,500",
+            "type": "rebate",
+            "label": "Promo worth up to"
           }
         }
       ]
