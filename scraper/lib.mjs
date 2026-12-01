@@ -152,17 +152,24 @@ export function promoToRebate(card) {
   let amount;
   let text;
   let type = 'rebate';
+  let label = String(card.discountLabel || '').trim();
   if (/voucher/i.test(card.discountAmount || '')) {
     amount = money(card.installmentsAmount);
     text = amount != null ? `${fmtRM(amount)} (SERVICE)` : 'Service Voucher';
     type = 'voucher';
+  } else if (!String(card.discountAmount || '').trim() && /^promo/i.test(String(card.installmentsLabel || '').trim())) {
+    // Some cards (e.g. NEW YARIS) put "Promo worth up to RMx" in the instalment fields and leave the discount fields empty.
+    amount = money(card.installmentsAmount);
+    text = amount != null ? fmtRM(amount) : '-';
+    if (amount == null) type = 'none';
+    label = String(card.installmentsLabel).trim();
   } else {
     amount = money(card.discountAmount);
     text = amount != null ? fmtRM(amount) : String(card.discountAmount || '').trim();
   }
   const combo = cond.match(/RM([\d,]+) rebate \+ RM([\d,]+) service voucher/i);
   if (combo) text = `RM${combo[1]} + RM${combo[2]} voucher`;
-  const rebate = { amount: amount ?? 0, text, type, label: String(card.discountLabel || '').trim() };
+  const rebate = { amount: amount ?? 0, text, type, label };
   if (/choose|rebate|voucher/i.test(cond)) rebate.note = cond;
   return rebate;
 }

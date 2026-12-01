@@ -21,7 +21,7 @@
       "variants": [
         {
           "name": "YARIS 1.E",
-          "promo": null,
+          "promo": "NEW YARIS",
           "rebateDefault": "n/a",
           "est": 3100,
           "baseSI": 90000,
@@ -29,7 +29,7 @@
         },
         {
           "name": "YARIS 1.G",
-          "promo": null,
+          "promo": "NEW YARIS",
           "rebateDefault": "n/a",
           "est": 3300,
           "baseSI": 96000,
