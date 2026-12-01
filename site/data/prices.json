@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T08:36:14.858Z",
+  "generatedAt": "2026-12-01T00:04:27.621Z",
   "settings": {
     "dpPercent": 10,
     "ratePercent": 2.3,
@@ -242,8 +242,8 @@
           "sumInsured": 94000,
           "insurance": 3500,
           "rebate": {
-            "amount": 3000,
-            "text": "RM3,000",
+            "amount": 5000,
+            "text": "RM5,000",
             "type": "rebate",
             "label": "Promo worth up to"
           }
