@@ -1,7 +1,7 @@
 // Builds the one-page A4 landscape price list as a real (vector) PDF, in the browser,
 // so every sales advisor gets their OWN name card on it. Uses the vendored jsPDF (MIT).
 import { calc, rm } from './calc.js';
-import { notes, DOCS } from './notes.js';
+import { notes, insuranceNote, DOCS } from './notes.js';
 import { createCanvasDoc } from './canvasdoc.js';
 import { formatMyPhoneLocal } from './phone.js';
 import { waLink, qrMatrix } from './qr.js';
@@ -143,7 +143,7 @@ async function drawSheet(doc, { data, card, period, updated }) {
   doc.setDrawColor(240, 207, 115);
   doc.setLineWidth(0.3);
   doc.roundedRect(PW - M - 112, y + 3, 112, 9, 1.8, 1.8, 'FD');
-  T('Monthly instalment does not include insurance. Insurance is paid separately.', PW - M - 56, y + 7.5, { size: 7.4, bold: true, color: [90, 61, 0], align: 'center' });
+  T(insuranceNote(s), PW - M - 56, y + 7.5, { size: 7.4, bold: true, color: [90, 61, 0], align: 'center' });
   y += 16.3;
   doc.setFillColor(...RED);
   doc.rect(M, y, PW - 2 * M, 0.9, 'F');

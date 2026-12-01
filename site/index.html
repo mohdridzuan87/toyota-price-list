@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#EB0A1E">
-  <link rel="stylesheet" href="style.css?v=20261125">
+  <link rel="stylesheet" href="style.css?v=20261201">
 </head>
 <body>
   <div class="page">
@@ -112,6 +112,14 @@
     </form>
 
     <section class="assump" id="assump" aria-label="Calculation assumptions"></section>
+    <div class="ins-toggle no-print" role="group" aria-label="Insurance in the monthly instalment">
+      <span class="ins-label">Insurance</span>
+      <div class="seg">
+        <button type="button" id="ins-ex" class="seg-btn" aria-pressed="true">Excluded</button>
+        <button type="button" id="ins-in" class="seg-btn" aria-pressed="false">Included in loan</button>
+      </div>
+      <span class="ins-hint" id="ins-hint"></span>
+    </div>
 
     <main id="models" aria-live="polite"><p class="loading">Loading price list…</p></main>
 

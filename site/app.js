@@ -53,13 +53,14 @@ function renderHeader(data) {
 }
 
 function renderAssumptions(s) {
+  const insText = s.includeInsurance ? 'Monthly instalment includes insurance (financed in the loan).' : 'Monthly instalment does not include insurance. Insurance is paid separately.';
   const chips = [
     `Est. rate ${s.ratePercent}% p.a. (flat)`,
     `Down payment ${s.dpPercent}% or 0%`,
     `${s.years}-year tenure`,
     'OTR prices, Peninsular Malaysia',
   ];
-  $('assump').innerHTML = chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('') + `<span class="chip warn">Monthly instalment does not include insurance. Insurance is paid separately.</span>`;
+  $('assump').innerHTML = chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('') + `<span class="chip warn">${esc(insText)}</span>`;
 }
 
 function renderModels(data) {
@@ -463,6 +464,31 @@ $('img-btn').addEventListener('click', async () => {
   }
 });
 
+/* ------------------------------------------------------------------ insurance toggle */
+
+const INS_KEY = 'toyota-price-list.includeInsurance.v1';
+let includeInsurance = false;
+try { includeInsurance = localStorage.getItem(INS_KEY) === '1'; } catch { /* ignore */ }
+let baseData = null;
+
+function renderAll() {
+  const data = { ...baseData, settings: { ...baseData.settings, includeInsurance } };
+  lastData = data; // the PDF and the WhatsApp image read this, so they follow the toggle too
+  renderAssumptions(data.settings);
+  renderModels(data);
+  renderNotes(data);
+  $('ins-ex').setAttribute('aria-pressed', String(!includeInsurance));
+  $('ins-in').setAttribute('aria-pressed', String(includeInsurance));
+  $('ins-hint').textContent = includeInsurance ? 'Loan = body price - D/P + est. insurance.' : 'Loan = body price - D/P.';
+}
+function setInsurance(v) {
+  includeInsurance = v;
+  try { localStorage.setItem(INS_KEY, v ? '1' : '0'); } catch { /* ignore */ }
+  if (baseData) renderAll();
+}
+$('ins-ex').addEventListener('click', () => setInsurance(false));
+$('ins-in').addEventListener('click', () => setInsurance(true));
+
 (async function start() {
   try {
     const r = await fetch('data/card.json', { cache: 'no-cache' });
@@ -472,11 +498,9 @@ $('img-btn').addEventListener('click', async () => {
 
   try {
     const data = await loadPrices();
-    lastData = data;
+    baseData = data;
     renderHeader(data);
-    renderAssumptions(data.settings);
-    renderModels(data);
-    renderNotes(data);
+    renderAll();
   } catch (e) {
     $('models').innerHTML = `<p class="loading error">Could not load the price list (${esc(e.message)}). Please refresh.</p>`;
   }
