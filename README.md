@@ -4,7 +4,7 @@ Monthly Toyota Malaysia price list as a static web page, hosted on GitHub Pages 
 
 ## What updates automatically
 
-A GitHub Actions workflow (`.github/workflows/update.yml`) runs at these Malaysia times: **12:30am and 3:30am on the 1st, 2nd, 3rd and 15th of every month** (and on demand from the Actions tab → *Run workflow*). GitHub cron is UTC only, so each slot is scheduled at its UTC equivalent and a first step checks the real Malaysia day. GitHub often starts scheduled runs hours late; a late run still refreshes as long as it starts on the same Malaysia day. It runs `scraper/update.mjs`, commits `site/data/prices.json`, and redeploys the site. If you change the slots, change `SLOTS` in `site/app.js` too (it shows the next update time).
+A GitHub Actions workflow (`.github/workflows/update.yml`) runs at these Malaysia times: **12:30am, 3:00am and 5:30am on the 1st, 2nd, 3rd and 15th of every month** (and on demand from the Actions tab → *Run workflow*). GitHub cron is UTC only, so each slot is scheduled at its UTC equivalent and a first step checks the real Malaysia day. GitHub often starts scheduled runs hours late; a late run still refreshes as long as it starts on the same Malaysia day. It runs `scraper/update.mjs`, commits `site/data/prices.json`, and redeploys the site. If you change the slots, change `SLOTS` in `site/app.js` too (it shows the next update time).
 
 | Column | Source |
 | --- | --- |

@@ -1,14 +1,16 @@
 name: Update price list and deploy
 
-# Refresh slots (Malaysia time, UTC+8): 00:30 and 03:30 on the 1st, 2nd, 3rd and 15th of every month.
-# GitHub cron runs in UTC: 00:30 / 03:30 Malaysia = 16:30 / 19:30 UTC on the day before.
-#   1st of the month           ->  UTC 28th-31st (only the real eve passes the day check below)
-#   2nd, 3rd and 15th          ->  UTC 1st, 2nd and 14th
+# Refresh slots (Malaysia time): 12:30am, 3:00am and 5:30am on the 1st, 2nd, 3rd and 15th of every month.
+# Main trigger: the laptop task "Toyota Auto Update"; this GitHub schedule is the backup.
 # GitHub often starts scheduled runs hours late, so the check looks at the Malaysia day only, not the hour.
 on:
   schedule:
-    - cron: '30 16,19 28-31 * *'
-    - cron: '30 16,19 1,2,14 * *'
+    - cron: "30 0 1,2,3,15 * *"
+      timezone: "Asia/Kuala_Lumpur"
+    - cron: "0 3 1,2,3,15 * *"
+      timezone: "Asia/Kuala_Lumpur"
+    - cron: "30 5 1,2,3,15 * *"
+      timezone: "Asia/Kuala_Lumpur"
   workflow_dispatch: # "Run workflow" button, to refresh on demand
   push:
     branches: [main] # redeploy when the site itself is edited (no scraping)
@@ -21,6 +23,7 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false
+  queue: max # keep every waiting run; never cancel one
 
 jobs:
   build:

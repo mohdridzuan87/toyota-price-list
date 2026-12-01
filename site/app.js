@@ -24,7 +24,7 @@ function myParts(date) {
 }
 
 /** Scheduled refresh slots in Malaysia time (UTC+8): [day of month, hour, minute]. Keep in sync with the workflow. */
-const SLOTS = [1, 2, 3, 15].flatMap((d) => [[d, 0, 30], [d, 3, 30]]);
+const SLOTS = [1, 2, 3, 15].flatMap((d) => [[d, 0, 30], [d, 3, 0], [d, 5, 30]]);
 
 /** The next scheduled refresh strictly after the given moment. */
 function nextUpdate(from) {
@@ -118,7 +118,7 @@ function renderNotes(data) {
   const s = data.settings;
   const items = [
     ...footNotes(s).map(esc),
-    `Auto-updated from toyota.com.my at 12:30am and 3:30am on the 1st, 2nd, 3rd and 15th of every month, Malaysia time. Sources: <a href="${esc(data.sources.priceList)}">price list</a> · <a href="${esc(data.sources.promo)}">monthly promo</a>.`,
+    `Auto-updated from toyota.com.my at 12:30am, 3:00am and 5:30am on the 1st, 2nd, 3rd and 15th of every month, Malaysia time. Sources: <a href="${esc(data.sources.priceList)}">price list</a> · <a href="${esc(data.sources.promo)}">monthly promo</a>.`,
   ];
   $('notes').innerHTML = items.map((t) => `<li>${t}</li>`).join('');
 }
