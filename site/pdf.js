@@ -85,7 +85,10 @@ export async function buildImage(o, { widthPx = 4200 } = {}) {
 async function drawSheet(doc, { data, card, period, updated }) {
   const PW = 297;
   const PH = 210;
-  const M = 6;
+  const M = 4; // outer margin (was 6 mm); 4 mm is inside what office printers can print
+  const GAP = 3; // gap between the two columns of models (was 4)
+  const BAR = 4.2, HEAD_H = 5.0, BLOCK_GAP = 1.1; // model bar, column-header row, gap between model blocks (were 4.6 / 5.6 / 1.6), all x k
+  const DOC_LH = 2.4, DOC_GAP = 1.1, NOTE_LH = 1.95; // footer line heights (were 2.5 / 1.6 / 2.05)
   const s = data.settings;
   const dps = [s.dpPercent, 0];
 
@@ -133,26 +136,26 @@ async function drawSheet(doc, { data, card, period, updated }) {
 
   // ---------- header
   let y = M;
-  doc.addImage(logo, 'PNG', M, y, 14 * (268 / 172), 14);
-  const tx = M + 14 * (268 / 172) + 6;
-  T('PRICE LIST', tx, y + 2, { size: 6.5, bold: true, color: MUTED, charSpace: 0.8 });
-  T(period, tx, y + 8.4, { size: 24, bold: true });
-  T(updated, tx, y + 13.4, { size: 6.5, color: MUTED });
+  doc.addImage(logo, 'PNG', M, y, 12 * (268 / 172), 12);
+  const tx = M + 12 * (268 / 172) + 5;
+  T('PRICE LIST', tx, y + 1.8, { size: 6.5, bold: true, color: MUTED, charSpace: 0.8 });
+  T(period, tx, y + 7.6, { size: 24, bold: true });
+  T(updated, tx, y + 12.2, { size: 6.5, color: MUTED });
   // note for the customer: monthly figures exclude insurance
   doc.setFillColor(255, 244, 214);
   doc.setDrawColor(240, 207, 115);
   doc.setLineWidth(0.3);
-  doc.roundedRect(PW - M - 112, y + 3, 112, 9, 1.8, 1.8, 'FD');
-  T(insuranceNote(s), PW - M - 56, y + 7.5, { size: 7.4, bold: true, color: [90, 61, 0], align: 'center' });
-  y += 16.3;
+  doc.roundedRect(PW - M - 112, y + 2.2, 112, 8.4, 1.8, 1.8, 'FD');
+  T(insuranceNote(s), PW - M - 56, y + 6.4, { size: 7.4, bold: true, color: [90, 61, 0], align: 'center' });
+  y += 13.6;
   doc.setFillColor(...RED);
   doc.rect(M, y, PW - 2 * M, 0.9, 'F');
-  y += 2.4;
+  y += 1.7;
 
   // ---------- name card (skipped when nothing is filled in)
   const hasCard = card.name || card.phone || card.company || card.address || logos.length || qr;
   if (hasCard) {
-    const h = qr ? 22 : 15;
+    const h = qr ? 20.4 : 15;
     const o = (h - 15) / 2; // centre the text block when the card is taller
     doc.setDrawColor(...INK);
     doc.setLineWidth(0.35);
@@ -199,7 +202,7 @@ async function drawSheet(doc, { data, card, period, updated }) {
       doc.addImage(l.src, fmtOf(l.src), lx, y + (h - l.h) / 2, l.w, l.h);
       lx += l.w + 4;
     });
-    y += h + 2.4;
+    y += h + 1.6;
   }
   const modelsTop = y;
 
@@ -208,12 +211,12 @@ async function drawSheet(doc, { data, card, period, updated }) {
   const noteLines = notes(s).flatMap((n) => wrap(n, footW - 2, 5));
   const docsText = `REQUIRED DOCUMENTS   Individual: ${DOCS.individual.join(', ')}.   Company (SSM): ${DOCS.company.join(', ')}.`;
   const docsLines = wrap(docsText, footW, 5.8, true);
-  const footH = docsLines.length * 2.5 + 1.6 + noteLines.length * 2.05 + 0.6;
+  const footH = docsLines.length * DOC_LH + DOC_GAP + noteLines.length * NOTE_LH + 0.4;
   const modelsBottom = PH - M - footH;
   const avail = modelsBottom - modelsTop;
 
   // ---------- column grid inside one model table
-  const colW = (PW - 2 * M - 4) / 2;
+  const colW = (PW - 2 * M - GAP) / 2;
   const frac = [0.19, 0.12, 0.13, 0.1, 0.11, 0.13, 0.13]; // variant, body, rebate, insurance, D/P 10%, monthly 10%, monthly 0% (no D/P 0% column: it is always RM0) // variant, body, rebate, insurance, [D/P, monthly] x 2 (the loan column is left out so the larger numbers fit)
   const sum = frac.reduce((a, b) => a + b, 0);
   const cw = frac.map((f) => (f / sum) * colW);
@@ -229,7 +232,7 @@ async function drawSheet(doc, { data, card, period, updated }) {
       return { v, n, h: 3.9 * k + (n - 1) * 3.2 * k };
     });
   };
-  const blockH = (g, k) => 4.6 * k + 5.6 * k + rowInfo(g, k).reduce((a, r) => a + r.h, 0) + (g.variants.some((v) => v.rebate.note) ? 2.6 * k : 0) + 1.6 * k;
+  const blockH = (g, k) => BAR * k + HEAD_H * k + rowInfo(g, k).reduce((a, r) => a + r.h, 0) + (g.variants.some((v) => v.rebate.note) ? 2.6 * k : 0) + BLOCK_GAP * k;
 
   // pick the largest scale at which a sequential two-column split fits
   let k = 1.25;
@@ -248,8 +251,8 @@ async function drawSheet(doc, { data, card, period, updated }) {
 
   const drawBlock = (g, gi, x0, y0) => {
     const infos = rowInfo(g, k);
-    const barH = 4.6 * k;
-    const headH = 5.6 * k;
+    const barH = BAR * k;
+    const headH = HEAD_H * k;
     const fs = 6.4 * k;
     const note = g.variants.find((v) => v.rebate.note)?.rebate.note;
     const rowsH = infos.reduce((a, r) => a + r.h, 0);
@@ -327,13 +330,13 @@ async function drawSheet(doc, { data, card, period, updated }) {
   let yl = modelsTop;
   let yr = modelsTop;
   data.groups.forEach((g, gi) => {
-    if (gi < split) yl += drawBlock(g, gi, M, yl) + 1.6 * k;
-    else yr += drawBlock(g, gi, M + colW + 4, yr) + 1.6 * k;
+    if (gi < split) yl += drawBlock(g, gi, M, yl) + BLOCK_GAP * k;
+    else yr += drawBlock(g, gi, M + colW + GAP, yr) + BLOCK_GAP * k;
   });
 
   // ---------- docs + notes
-  let fy = modelsBottom + 0.6;
-  docsLines.forEach((ln) => { T(ln, M, fy + 1.2, { size: 5.8, bold: true }); fy += 2.5; });
-  fy += 1.6;
-  noteLines.forEach((ln) => { T(ln, M + 1, fy + 0.9, { size: 5, color: MUTED }); fy += 2.05; });
+  let fy = modelsBottom + 0.4;
+  docsLines.forEach((ln) => { T(ln, M, fy + 1.2, { size: 5.8, bold: true }); fy += DOC_LH; });
+  fy += DOC_GAP;
+  noteLines.forEach((ln) => { T(ln, M + 1, fy + 0.9, { size: 5, color: MUTED }); fy += NOTE_LH; });
 }
