@@ -54,12 +54,7 @@ async function drawA5(doc, { data, card, period, updated }) {
   };
 
   // ---------- assets
-  const [logo, avatar, ...cars] = await Promise.all([
-    urlToDataUrl('assets/toyota-logo.png'),
-    avatarPng(card),
-    ...data.groups.map((g) => urlToDataUrl('assets/cars/' + g.image).catch(() => null)),
-  ]);
-  const carDims = await Promise.all(cars.map((c) => (c ? loadImg(c).then((i) => ({ w: i.width, h: i.height })) : null)));
+  const [logo, avatar] = await Promise.all([urlToDataUrl('assets/toyota-logo.png'), avatarPng(card)]);
   const logos = (await Promise.all(['logo1', 'logo2', 'logo3'].map(async (key) => {
     if (!card[key] || !card[key].startsWith('data:image/')) return null;
     try {
@@ -72,7 +67,7 @@ async function drawA5(doc, { data, card, period, updated }) {
   let qr = null;
   const wa = waLink(card.phone);
   if (wa) { try { qr = await qrMatrix(wa); } catch { qr = null; } }
-  await doc.preload?.([logo, avatar, ...cars, ...logos.map((l) => l.src)]);
+  await doc.preload?.([logo, avatar, ...logos.map((l) => l.src)]);
 
   // ---------- header: logo + eyebrow + big headline (left), name card (right)
   const HDR = 17;
@@ -175,9 +170,9 @@ async function drawA5(doc, { data, card, period, updated }) {
     split = best.i;
     if (HEAD_H * k + best.max - BLOCK_GAP <= avail) break;
   }
-  const cols = [data.groups.slice(0, split), data.groups.slice(split)].map((gs, ci) => ({ gs, offset: ci ? split : 0 }));
+  const cols = [data.groups.slice(0, split), data.groups.slice(split)].map((gs) => ({ gs }));
 
-  const drawColumn = ({ gs, offset }, x0) => {
+  const drawColumn = ({ gs }, x0) => {
     // column header, once per column
     const hy = modelsTop;
     const headH = HEAD_H * k;
@@ -199,23 +194,13 @@ async function drawA5(doc, { data, card, period, updated }) {
 
     let y = hy + headH + BLOCK_GAP;
     gs.forEach((g, j) => {
-      const gi = offset + j;
       const rows = infos[j];
       const barH = BAR * k;
       const h = blockH(g, k) + extra * rows.length;
       doc.setFillColor(...CARD);
       doc.roundedRect(x0, y, colW, h, 2.2, 2.2, 'F');
-      // model title row: car chip + name
-      let nx = x0 + 1.6;
-      if (cars[gi]) {
-        const ih = barH - 1;
-        const iw = Math.min(ih * (carDims[gi].w / carDims[gi].h), 12 * k);
-        doc.setFillColor(...WHITE);
-        doc.roundedRect(x0 + 1.2, y + 0.6, iw + 1.2, ih, 0.9, 0.9, 'F');
-        doc.addImage(cars[gi], fmtOf(cars[gi]), x0 + 1.8, y + 0.8, iw, ih - 0.4);
-        nx = x0 + iw + 4.2;
-      }
-      T(titleCase(g.name), nx, y + barH / 2 + 0.3, { size: 7 * k, bold: true });
+      // model title row: name only (no car picture on A5)
+      T(titleCase(g.name), x0 + 1.6, y + barH / 2 + 0.3, { size: 7 * k, bold: true });
       let ry = y + barH;
       const fs = 5.4 * k;
       const nfs = fs * 1.22;
