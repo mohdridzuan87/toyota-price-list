@@ -20,7 +20,7 @@
       "source": "https://www.toyota.com.my/content/dam/malaysia/price-list-maintenance-packages/yaris/november-2026/1.0-pm(ipte)-yaris-price-list.pdf",
       "variants": [
         {
-          "name": "YARIS 1.E",
+          "name": "YARIS 1.5E",
           "hev": false,
           "body": 90400,
           "sumInsured": 90000,
@@ -34,7 +34,7 @@
           }
         },
         {
-          "name": "YARIS 1.G",
+          "name": "YARIS 1.5G",
           "hev": false,
           "body": 96400,
           "sumInsured": 96000,

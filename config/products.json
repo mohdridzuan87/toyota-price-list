@@ -20,7 +20,7 @@
       "pdf": "/price-list-maintenance-packages/yaris/",
       "variants": [
         {
-          "name": "YARIS 1.E",
+          "name": "YARIS 1.5E",
           "promo": "NEW YARIS",
           "rebateDefault": "n/a",
           "est": 3100,
@@ -38,7 +38,7 @@
           }
         },
         {
-          "name": "YARIS 1.G",
+          "name": "YARIS 1.5G",
           "promo": "NEW YARIS",
           "rebateDefault": "n/a",
           "est": 3300,

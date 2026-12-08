@@ -18,8 +18,8 @@ const eq = (label, got, want) => {
 // Original Excel (Toyota Price List.xlsx, Nov 2026): body price, rebate and insurance are compared with it.
 // (The old Excel D/P base, 10% of body + insurance, was replaced by 10% of body only.)
 const X = {
-  'YARIS 1.E': [90400, 5000, 3100, 9350, 81050, 906, 1010],
-  'YARIS 1.G': [96400, 5000, 3300, 9970, 86430, 966, 1077],
+  'YARIS 1.5E': [90400, 5000, 3100, 9350, 81050, 906, 1010],
+  'YARIS 1.5G': [96400, 5000, 3300, 9970, 86430, 966, 1077],
   'YARIS CROSS 1.5S': [99900, null, 3600, 10350, 89550, 1001, 1116],
   'YARIS CROSS 1.5HEV': [109900, null, 3900, 11380, 98520, 1101, 1228],
   'VIOS 1.5E': [90600, 12000, 3400, 9400, 81200, 907, 1013],
