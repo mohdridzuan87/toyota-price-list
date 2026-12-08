@@ -2,7 +2,7 @@ import { calc, rm } from './calc.js';
 import { formatMyPhone, telHref } from './phone.js';
 import { notes as footNotes } from './notes.js';
 import { buildPdf, buildImage } from './pdf.js';
-import { buildPdfA5 } from './pdf-a5.js';
+import { buildPdfA5, buildImageA5 } from './pdf-a5.js';
 import { waLink, qrMatrix, qrSvg } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
@@ -385,22 +385,32 @@ async function initCard() {
 
 /* ------------------------------------------------------------------ start */
 
-$('print-btn').addEventListener('click', () => window.print());
+/* Paper size (A4 or A5): every action below (share, download, view, print, image) follows it. */
+const SIZE_KEY = 'toyota-price-list.paper.v1';
+let paper = 'A4';
+try { if (localStorage.getItem(SIZE_KEY) === 'A5') paper = 'A5'; } catch { /* ignore */ }
+function setPaper(p) {
+  paper = p;
+  try { localStorage.setItem(SIZE_KEY, p); } catch { /* ignore */ }
+  $('sz-a4').setAttribute('aria-pressed', String(p === 'A4'));
+  $('sz-a5').setAttribute('aria-pressed', String(p === 'A5'));
+  $('wa-btn').textContent = `Share ${p} PDF to WhatsApp`;
+  $('dl-btn').textContent = `Download ${p} PDF`;
+  $('view-btn').textContent = `View ${p} PDF`;
+  $('print-btn').textContent = `Print ${p}`;
+  $('img-btn').textContent = `${p} image for WhatsApp Catalogue`;
+}
+$('sz-a4').addEventListener('click', () => setPaper('A4'));
+$('sz-a5').addEventListener('click', () => setPaper('A5'));
+setPaper(paper);
 
-/** Share the generated PDF itself (not a text message). Phones: share sheet -> WhatsApp. Desktop: download + open WhatsApp. */
 let lastData = null;
-async function makeImage() {
+const sheetArgs = () => {
   if (!lastData) throw new Error('price list not loaded yet');
-  return buildImage({ data: lastData, card, period: $('period').textContent.trim(), updated: $('updated').textContent.trim() });
-}
-async function makePdf() {
-  if (!lastData) throw new Error('price list not loaded yet');
-  return buildPdf({ data: lastData, card, period: $('period').textContent.trim(), updated: $('updated').textContent.trim() });
-}
-async function makePdfA5() {
-  if (!lastData) throw new Error('price list not loaded yet');
-  return buildPdfA5({ data: lastData, card, period: $('period').textContent.trim(), updated: $('updated').textContent.trim() });
-}
+  return { data: lastData, card, period: $('period').textContent.trim(), updated: $('updated').textContent.trim() };
+};
+const makePdf = async () => (paper === 'A5' ? buildPdfA5(sheetArgs()) : buildPdf(sheetArgs()));
+const makeImage = async () => (paper === 'A5' ? buildImageA5(sheetArgs(), { widthPx: 4200 }) : buildImage(sheetArgs()));
 function saveBlob(blob, name) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
@@ -410,16 +420,37 @@ function saveBlob(blob, name) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 4000);
 }
-const pdfName = () => 'Toyota-Price-List-' + $('period').textContent.trim().split(' ').join('-') + '.pdf';
+const baseName = () => 'Toyota-Price-List-' + $('period').textContent.trim().split(' ').join('-') + (paper === 'A5' ? '-A5' : '');
+const pdfName = () => baseName() + '.pdf';
 
 function shareStatus(msg) { const el = $('share-status'); el.textContent = msg; clearTimeout(el._t); el._t = setTimeout(() => { el.textContent = ''; }, 8000); }
+const errText = (err) => (err && err.message ? err.message : 'error');
+
+async function busy(btn, work) {
+  btn.disabled = true;
+  try { await work(); } finally { btn.disabled = false; }
+}
+
+/** Open a PDF in a new tab. The tab is opened before the PDF is built, so pop-up blockers allow it. */
+function openPdfTab() {
+  const w = window.open('', '_blank');
+  if (w) w.document.write('<p style="font:16px system-ui;padding:24px">Preparing the price list PDF…</p>');
+  return {
+    show(blob) {
+      const url = URL.createObjectURL(blob);
+      if (w && !w.closed) w.location.href = url; else saveBlob(blob, pdfName());
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      return Boolean(w);
+    },
+    close() { if (w && !w.closed) w.close(); },
+  };
+}
 
 /** Share the PDF file itself. Phones: share sheet -> WhatsApp. Desktop: download + open WhatsApp Web. */
-async function sharePdf(btn, make, name) {
-  btn.disabled = true;
+$('wa-btn').addEventListener('click', () => busy($('wa-btn'), async () => {
   try {
-    const blob = await make();
-    const file = new File([blob], name, { type: 'application/pdf' });
+    const blob = await makePdf();
+    const file = new File([blob], pdfName(), { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file] });
       return;
@@ -429,40 +460,61 @@ async function sharePdf(btn, make, name) {
     window.open('https://web.whatsapp.com/', '_blank', 'noopener');
   } catch (err) {
     if (err && err.name === 'AbortError') return; // user closed the share sheet
-    shareStatus('Could not share the PDF (' + (err && err.message ? err.message : 'error') + '). Use Download instead.');
-  } finally {
-    btn.disabled = false;
+    shareStatus('Could not share the PDF (' + errText(err) + '). Use Download instead.');
   }
-}
-async function downloadPdf(btn, make, name) {
-  btn.disabled = true;
-  try { saveBlob(await make(), name); }
-  catch (err) { shareStatus('Could not create the PDF (' + (err && err.message ? err.message : 'error') + ').'); }
-  finally { btn.disabled = false; }
-}
-const pdfA5Name = () => pdfName().replace(/.pdf$/, '-A5.pdf');
-$('wa-btn').addEventListener('click', () => sharePdf($('wa-btn'), makePdf, pdfName()));
-$('dl-btn').addEventListener('click', () => downloadPdf($('dl-btn'), makePdf, pdfName()));
-$('wa5-btn').addEventListener('click', () => sharePdf($('wa5-btn'), makePdfA5, pdfA5Name()));
-$('dl5-btn').addEventListener('click', () => downloadPdf($('dl5-btn'), makePdfA5, pdfA5Name()));
+}));
 
-$('img-btn').addEventListener('click', async () => {
+$('dl-btn').addEventListener('click', () => busy($('dl-btn'), async () => {
+  try { saveBlob(await makePdf(), pdfName()); }
+  catch (err) { shareStatus('Could not create the PDF (' + errText(err) + ').'); }
+}));
+
+$('view-btn').addEventListener('click', () => busy($('view-btn'), async () => {
+  const tab = openPdfTab();
+  try { if (!tab.show(await makePdf())) shareStatus('Pop-ups are blocked, so the PDF was downloaded instead.'); }
+  catch (err) { tab.close(); shareStatus('Could not create the PDF (' + errText(err) + ').'); }
+}));
+
+/** A4 prints the page's own one-page print layout. A5 prints the A5 PDF (phones: opens it, print from the viewer). */
+$('print-btn').addEventListener('click', () => busy($('print-btn'), async () => {
+  if (paper === 'A4') { window.print(); return; }
+  const touch = window.matchMedia('(pointer: coarse)').matches;
+  const tab = touch ? openPdfTab() : null;
+  try {
+    const blob = await makePdf();
+    if (tab) { tab.show(blob); shareStatus('Use Print or Share in the PDF viewer to print the A5 sheet.'); return; }
+    const url = URL.createObjectURL(blob);
+    const f = document.createElement('iframe');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    f.onload = () => {
+      try { f.contentWindow.focus(); f.contentWindow.print(); }
+      catch { window.open(url, '_blank'); shareStatus('Print the A5 sheet from the PDF tab that just opened.'); }
+      setTimeout(() => { f.remove(); URL.revokeObjectURL(url); }, 120000);
+    };
+    f.src = url;
+    document.body.appendChild(f);
+  } catch (err) {
+    tab?.close();
+    shareStatus('Could not create the PDF (' + errText(err) + ').');
+  }
+}));
+
+$('img-btn').addEventListener('click', () => busy($('img-btn'), async () => {
   const btn = $('img-btn');
-  btn.disabled = true;
   const label = btn.textContent;
   btn.textContent = 'Preparing image…';
   try {
     const blob = await makeImage();
     const ext = blob.type === 'image/jpeg' ? 'jpg' : 'png';
-    saveBlob(blob, pdfName().replace(/.pdf$/, '') + '-WhatsApp-Catalogue.' + ext);
-    shareStatus('Saved a high-resolution ' + ext.toUpperCase() + ' (4200 x 2970 px, ' + (blob.size / 1048576).toFixed(1) + ' MB). Add it as a photo in your WhatsApp Catalogue.');
+    saveBlob(blob, baseName() + '-WhatsApp-Catalogue.' + ext);
+    const dims = paper === 'A5' ? '4200 x 2960' : '4200 x 2970';
+    shareStatus('Saved a high-resolution ' + ext.toUpperCase() + ' (' + dims + ' px, ' + (blob.size / 1048576).toFixed(1) + ' MB). Add it as a photo in your WhatsApp Catalogue.');
   } catch (err) {
-    shareStatus('Could not create the image (' + (err && err.message ? err.message : 'error') + ').');
+    shareStatus('Could not create the image (' + errText(err) + ').');
   } finally {
     btn.textContent = label;
-    btn.disabled = false;
   }
-});
+}));
 
 /* ------------------------------------------------------------------ insurance toggle */
 

@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#EB0A1E">
-  <link rel="stylesheet" href="style.css?v=20261208">
+  <link rel="stylesheet" href="style.css?v=20261208b">
 </head>
 <body>
   <div class="page">
@@ -24,12 +24,18 @@
         <p class="updated" id="updated"></p>
       </div>
       <div class="actions no-print">
+        <div class="paper" role="group" aria-label="Paper size for PDF, image and print">
+          <span class="paper-label">Paper</span>
+          <div class="seg">
+            <button type="button" id="sz-a4" class="seg-btn" aria-pressed="true">A4</button>
+            <button type="button" id="sz-a5" class="seg-btn" aria-pressed="false">A5</button>
+          </div>
+        </div>
         <button class="btn wa" id="wa-btn" type="button">Share A4 PDF to WhatsApp</button>
         <button class="btn ghost" id="dl-btn" type="button">Download A4 PDF</button>
-        <button class="btn wa" id="wa5-btn" type="button">Share A5 PDF to WhatsApp</button>
-        <button class="btn ghost" id="dl5-btn" type="button">Download A5 PDF</button>
-        <button class="btn ghost" id="img-btn" type="button">Image for WhatsApp Catalogue</button>
-        <button class="btn ghost" id="print-btn" type="button">Print</button>
+        <button class="btn ghost" id="view-btn" type="button">View A4 PDF</button>
+        <button class="btn ghost" id="print-btn" type="button">Print A4</button>
+        <button class="btn ghost" id="img-btn" type="button">A4 image for WhatsApp Catalogue</button>
         <span class="share-status" id="share-status" role="status"></span>
       </div>
     </header>
