@@ -2,7 +2,7 @@ import { calc, rm } from './calc.js';
 import { formatMyPhone, telHref } from './phone.js';
 import { notes as footNotes } from './notes.js';
 import { buildPdf, buildImage } from './pdf.js';
-import { buildPdfA5, buildImageA5 } from './pdf-a5.js';
+import { buildPdfA5, buildImageA5 } from './pdf-a5.js?v=20261208c';
 import { waLink, qrMatrix, qrSvg } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
