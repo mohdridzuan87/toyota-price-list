@@ -2,6 +2,7 @@ import { calc, rm } from './calc.js';
 import { formatMyPhone, telHref } from './phone.js';
 import { notes as footNotes } from './notes.js';
 import { buildPdf, buildImage } from './pdf.js';
+import { buildPdfA5 } from './pdf-a5.js';
 import { waLink, qrMatrix, qrSvg } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
@@ -396,6 +397,10 @@ async function makePdf() {
   if (!lastData) throw new Error('price list not loaded yet');
   return buildPdf({ data: lastData, card, period: $('period').textContent.trim(), updated: $('updated').textContent.trim() });
 }
+async function makePdfA5() {
+  if (!lastData) throw new Error('price list not loaded yet');
+  return buildPdfA5({ data: lastData, card, period: $('period').textContent.trim(), updated: $('updated').textContent.trim() });
+}
 function saveBlob(blob, name) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
@@ -409,42 +414,37 @@ const pdfName = () => 'Toyota-Price-List-' + $('period').textContent.trim().spli
 
 function shareStatus(msg) { const el = $('share-status'); el.textContent = msg; clearTimeout(el._t); el._t = setTimeout(() => { el.textContent = ''; }, 8000); }
 
-$('wa-btn').addEventListener('click', async () => {
-  const btn = $('wa-btn');
+/** Share the PDF file itself. Phones: share sheet -> WhatsApp. Desktop: download + open WhatsApp Web. */
+async function sharePdf(btn, make, name) {
   btn.disabled = true;
   try {
-    const blob = await makePdf();
-    const period = $('period').textContent.trim().split(' ').join('-');
-    const file = new File([blob], 'Toyota-Price-List-' + period + '.pdf', { type: 'application/pdf' });
+    const blob = await make();
+    const file = new File([blob], name, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file] });
       return;
     }
-    // no file sharing in this browser: save the PDF, then open WhatsApp so it can be attached
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = file.name;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    saveBlob(blob, file.name); // no file sharing in this browser: save the PDF, then open WhatsApp so it can be attached
     shareStatus('PDF downloaded – attach it in the WhatsApp chat that just opened.');
     window.open('https://web.whatsapp.com/', '_blank', 'noopener');
   } catch (err) {
     if (err && err.name === 'AbortError') return; // user closed the share sheet
-    shareStatus('Could not share the PDF (' + (err && err.message ? err.message : 'error') + '). Use Download PDF instead.');
+    shareStatus('Could not share the PDF (' + (err && err.message ? err.message : 'error') + '). Use Download instead.');
   } finally {
     btn.disabled = false;
   }
-});
-
-$('dl-btn').addEventListener('click', async () => {
-  const btn = $('dl-btn');
+}
+async function downloadPdf(btn, make, name) {
   btn.disabled = true;
-  try { saveBlob(await makePdf(), pdfName()); }
+  try { saveBlob(await make(), name); }
   catch (err) { shareStatus('Could not create the PDF (' + (err && err.message ? err.message : 'error') + ').'); }
   finally { btn.disabled = false; }
-});
+}
+const pdfA5Name = () => pdfName().replace(/.pdf$/, '-A5.pdf');
+$('wa-btn').addEventListener('click', () => sharePdf($('wa-btn'), makePdf, pdfName()));
+$('dl-btn').addEventListener('click', () => downloadPdf($('dl-btn'), makePdf, pdfName()));
+$('wa5-btn').addEventListener('click', () => sharePdf($('wa5-btn'), makePdfA5, pdfA5Name()));
+$('dl5-btn').addEventListener('click', () => downloadPdf($('dl5-btn'), makePdfA5, pdfA5Name()));
 
 $('img-btn').addEventListener('click', async () => {
   const btn = $('img-btn');

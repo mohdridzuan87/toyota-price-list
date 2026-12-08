@@ -7,7 +7,7 @@ import { formatMyPhoneLocal } from './phone.js';
 import { waLink, qrMatrix } from './qr.js';
 
 let libPromise;
-function loadJsPdf() {
+export function loadJsPdf() {
   if (window.jspdf) return Promise.resolve(window.jspdf);
   libPromise ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -20,16 +20,16 @@ function loadJsPdf() {
 }
 
 const blobToDataUrl = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
-async function urlToDataUrl(url) {
+export async function urlToDataUrl(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error('image ' + url);
   return blobToDataUrl(await r.blob());
 }
-const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-const fmtOf = (u) => (u.startsWith('data:image/png') ? 'PNG' : 'JPEG');
+export const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+export const fmtOf = (u) => (u.startsWith('data:image/png') ? 'PNG' : 'JPEG');
 const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() || '').join('') || '?';
 
-async function avatarPng(card) {
+export async function avatarPng(card) {
   const S = 300;
   const cv = document.createElement('canvas');
   cv.width = cv.height = S;
