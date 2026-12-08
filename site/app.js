@@ -2,7 +2,7 @@ import { calc, rm } from './calc.js';
 import { formatMyPhone, telHref } from './phone.js';
 import { notes as footNotes } from './notes.js';
 import { buildPdf, buildImage } from './pdf.js';
-import { buildPdfA5, buildImageA5 } from './pdf-a5.js?v=20261208c';
+import { buildPdfA5, buildImageA5 } from './pdf-a5.js?v=20261208d';
 import { waLink, qrMatrix, qrSvg } from './qr.js';
 
 const $ = (id) => document.getElementById(id);
@@ -410,7 +410,7 @@ const sheetArgs = () => {
   return { data: lastData, card, period: $('period').textContent.trim(), updated: $('updated').textContent.trim() };
 };
 const makePdf = async () => (paper === 'A5' ? buildPdfA5(sheetArgs()) : buildPdf(sheetArgs()));
-const makeImage = async () => (paper === 'A5' ? buildImageA5(sheetArgs(), { widthPx: 4200 }) : buildImage(sheetArgs()));
+const makeImage = async () => (paper === 'A5' ? buildImageA5(sheetArgs(), { widthPx: 2960 }) : buildImage(sheetArgs()));
 function saveBlob(blob, name) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
@@ -507,7 +507,7 @@ $('img-btn').addEventListener('click', () => busy($('img-btn'), async () => {
     const blob = await makeImage();
     const ext = blob.type === 'image/jpeg' ? 'jpg' : 'png';
     saveBlob(blob, baseName() + '-WhatsApp-Catalogue.' + ext);
-    const dims = paper === 'A5' ? '4200 x 2960' : '4200 x 2970';
+    const dims = paper === 'A5' ? '2960 x 4200' : '4200 x 2970';
     shareStatus('Saved a high-resolution ' + ext.toUpperCase() + ' (' + dims + ' px, ' + (blob.size / 1048576).toFixed(1) + ' MB). Add it as a photo in your WhatsApp Catalogue.');
   } catch (err) {
     shareStatus('Could not create the image (' + errText(err) + ').');

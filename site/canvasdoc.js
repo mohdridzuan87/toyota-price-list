@@ -60,6 +60,7 @@ export function createCanvasDoc(wMM, hMM, pxPerMm) {
       ctx.fillText(String(str), x * S, y * S);
       if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     },
+    getTextWidth(str) { setFont(); return ctx.measureText(String(str)).width / S; },
     splitTextToSize(str, maxW) {
       setFont();
       const out = [];
